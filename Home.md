@@ -9,10 +9,13 @@ class BBRTC {
     ~BBRTC() {};
     int getType();
     int getStatus();
-    int getTemp();
-    int init(int iSDA=-1, int iSCL=-1, bool bWire = true);
+    BBI2C *getBB();
+    void setBB(BBI2C *pBB);
+    int init(int iSDA=-1, int iSCL=-1, bool bWire = true, uint32_t u32Speed = 100000);
     void setFreq(int iFreq);
+    void setVBackup(bool bCharge);
     void setAlarm(uint8_t type, struct tm *thetime);
+    int getTemp();
     void setTime(struct tm *pTime);
     void getTime(struct tm *pTime);
     void setCountdownAlarm(int iSeconds);
@@ -28,7 +31,7 @@ private:
 ```
 
 **init()**<br>
-There are three optional parameters for the init method - the first two define the GPIO pins used for the I2C signals SDA & SCL and the third specifies whether to use hardware I2C (true) or bit bang I2C (false). For Arduino targets with default I2C pins, the init method can be called with no parameters. For MCUs with flexible I/O pins such as the ESP32 family, you can specify almost any GPIO pins to use. The init method will probe the I2C bus to see if the address of the supported devices responds and then initialize it. If a supported device is found and initialized successfully, init() will return RTC_SUCCESS otherwise RTC_FAILURE. The RTC type can then by queried with the getType() method.<br>
+There are four optional parameters for the init method - the first two define the GPIO pins used for the I2C signals SDA & SCL, the third specifies whether to use hardware I2C (true) or bit bang I2C (false) and the fourth is the I2C clock frequency. For Arduino and esp-idf targets with default I2C pins, the init method can be called with no parameters - this indicates that the default I2C bus (Wire on Arduino, bus 0 on esp-idf) are already initialized. For MCUs with flexible I/O pins such as the ESP32 family, you can specify almost any GPIO pins to use. The init method will probe the I2C bus to see if the address of the supported devices responds and then initialize it. If a supported device is found and initialized successfully, init() will return RTC_SUCCESS otherwise RTC_ERROR. The RTC type can then by queried with the getType() method.<br>
 <br>
 **getType()**<br>
 Returns the enumerated RTC chip type detected (or RTC_UNKNOWN if it fails).<br>
@@ -40,13 +43,13 @@ Returns the current power and IRQ status as a bit field with bits set for each o
 #define STATUS_IRQ2_TRIGGERED 4<br>
 <br>
 **getTemp()**<br>
-Returns the current temperature value (if this capability exists) as an integer fraction (Celcius * 4). For example, the value 25.5C would be returned as 102.<br>
+Returns the current temperature value (if this capability exists, otherwise 0) as an integer fraction (Celcius * 4). For example, the value 25.5C would be returned as 102.<br>
 <br>
 **setFreq(uint32_t iFreq)**<br>
 For RTCs with a clock output pin, this method allows you to enable/disable the output and set its frequency. Only specific frequencies are available for each RTC. Here are the available frequencies for the 2 RTCs which support this feather:<br>
 DS3231 - 8192Hz, 4096Hz, 1024Hz, 1Hz<br>
 RV3032 - (low speed) 32768Hz, 1024Hz, 64Hz, 1Hz, (high speed) 8192Khz to 67.1Mhz in 8192Khz increments<br>
-PCF8563 - 32768Hz, 1024Hz, 32Hz, 1Hz<br>
+PCF8563/PCF85063A - 32768Hz, 1024Hz, 32Hz, 1Hz<br>
 Passing a frequency of -1 disables the clock output.<br>
 <br>
 **setAlarm(uint8_t u8AlarmType, struct tm *time)**<br>
