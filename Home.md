@@ -22,6 +22,7 @@ class BBRTC {
     void clearAlarms();
     uint32_t getEpoch();
     void setEpoch(uint32_t tt);
+    void stop();
 
 private:
     int _iRTCType;
@@ -79,3 +80,6 @@ Return the current time and date as a 32-bit value of seconds from Epoch (Jan 1,
 <br>
 **setEpoch(uint32_t tt)**<br>
 Set the current time and date from a 32-bit epoch time (seconds since Jan 1, 1970). This feature is native to the RV3032, but simulated on the other supported RTC chips.<br>
+<br>
+**stop()**<br>
+Stops the clock. This allows the RTC to use the minimum amount of power when stored or shipped (e.g. to not drain the backup battery).<br>
