@@ -13,6 +13,7 @@ class BBRTC {
     void setBB(BBI2C *pBB);
     int init(int iSDA=-1, int iSCL=-1, bool bWire = true, uint32_t u32Speed = 100000);
     void setFreq(int iFreq);
+    void enableIRQ(bool bEnable);
     void setVBackup(bool bCharge);
     void setAlarm(uint8_t type, struct tm *thetime);
     int getTemp();
@@ -52,6 +53,9 @@ DS3231 - 8192Hz, 4096Hz, 1024Hz, 1Hz<br>
 RV3032 - (low speed) 32768Hz, 1024Hz, 64Hz, 1Hz, (high speed) 8192Khz to 67.1Mhz in 8192Khz increments<br>
 PCF8563/PCF85063A - 32768Hz, 1024Hz, 32Hz, 1Hz<br>
 Passing a frequency of -1 disables the clock output.<br>
+<br>
+**enableIRQ(bool bEnable)**<br>
+Enables or disables the interrupt (IRQ) pin feature available on every RTC. This pin is typically open-colector, active-low and activates when an alarm or timer has triggered. Normally you would want this feature enabled, so it is enabled by default.<br>
 <br>
 **setAlarm(uint8_t u8AlarmType, struct tm *time)**<br>
 Sets an alarm (output on the INT pin as a low signal) for the given time. The alarm type can be one of:<br>
